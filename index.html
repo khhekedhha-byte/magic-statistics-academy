@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Magic Statistics Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:dark;--navy:#101426;--pur:#55358B;--vio:#9874D8;--gold:#D4AF67;--em:#285B48;--par:#E8D9B5;--ch:#191923;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2a1d52 0,var(--navy) 60%);color:var(--par);font:16px/1.7 Sarabun,sans-serif}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px}
+h1,h2,h3{font-family:Cinzel,"Sarabun",serif;color:var(--gold);margin:.3em 0;line-height:1.3}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:clamp(28px,7vw,54px);text-shadow:0 0 24px #d4af6788}
+.castle{font-size:84px;filter:drop-shadow(0 0 20px var(--vio))}
+.card{background:linear-gradient(160deg,#1f1c30,var(--ch));border:1px solid var(--gold);border-radius:10px;padding:16px;margin:12px 0;box-shadow:0 0 18px #55358b55}
+.btn{background:linear-gradient(var(--pur),#3b2468);color:var(--par);border:1px solid var(--gold);border-radius:8px;padding:10px 18px;font:600 16px Sarabun,sans-serif;cursor:pointer;margin:4px;transition:.2s}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 16px var(--gold);transform:translateY(-2px);outline:none}
+.btn.g{background:linear-gradient(var(--gold),#a98a45);color:#191923}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.loc{cursor:pointer;text-align:center}.loc:hover{box-shadow:0 0 22px var(--vio)}
+.loc b{font-size:34px;display:block}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.ok{background:var(--em)!important;box-shadow:0 0 14px #3fa77d}.opt.no{background:#7a1f2b!important}
+.bar{height:12px;background:#0006;border-radius:8px;overflow:hidden;border:1px solid var(--gold)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--gold))}
+input,select,textarea{width:100%;padding:9px;margin:4px 0 10px;background:#0b0d1a;color:var(--par);border:1px solid var(--gold);border-radius:6px;font:16px Sarabun,sans-serif}
+.avs{display:flex;flex-wrap:wrap;perspective:800px}
+.av{position:relative;font-size:52px;line-height:1;width:84px;height:98px;margin:4px;cursor:pointer;border-radius:16px;border:1px solid #d4af6788;background:radial-gradient(circle at 50% 25%,#6a4aa8,#1a1530 75%);box-shadow:0 10px 18px #000a,inset 0 0 18px #9874d855;transform-style:preserve-3d;transition:transform .15s,box-shadow .3s}
+.av span{display:block;filter:drop-shadow(0 6px 5px #000);transform:translateZ(40px)}
+.av::after{content:"";position:absolute;left:18%;right:18%;bottom:8px;height:8px;border-radius:50%;background:#000a;filter:blur(3px)}
+.av:hover{transform:translateY(-5px) rotateX(6deg)}
+.av.s{border:2px solid var(--gold);box-shadow:0 0 28px var(--gold),0 10px 18px #000a,inset 0 0 24px #d4af6766;animation:fl2 3s ease-in-out infinite}
+@keyframes fl2{50%{transform:translateY(-7px) rotateY(14deg)}}
+.bd{display:inline-block;padding:2px 10px;margin:3px;border:1px solid var(--gold);border-radius:20px;font-size:14px}.bd.off{opacity:.3}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d4af6755;padding:6px;text-align:left}
+.top{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.hg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;perspective:1000px;margin:12px 0}@media(min-width:760px){.hg{grid-template-columns:repeat(4,1fr)}}
+.hc{position:relative;text-align:center;padding:18px 10px 20px;border-radius:14px;cursor:pointer;border:1px solid var(--c);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 55%,#000) 0,#14121f 72%);transform-style:preserve-3d;transition:transform .15s,box-shadow .3s;box-shadow:0 14px 30px #000a,inset 0 0 30px color-mix(in srgb,var(--c) 35%,transparent)}
+.hc:hover{transform:translateY(-6px) rotateX(4deg)}
+.hc.on{border:2px solid var(--gold);box-shadow:0 0 38px var(--c),0 14px 30px #000a,inset 0 0 44px color-mix(in srgb,var(--c) 50%,transparent)}
+.sh{position:relative;width:112px;height:132px;margin:4px auto 12px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 14%,100% 60%,50% 100%,0 60%,0 14%);background:linear-gradient(145deg,#fff,var(--gold) 30%,#5a4515);transform:translateZ(50px);animation:fl 3.5s ease-in-out infinite}
+.sh::before{content:"";position:absolute;inset:5px;clip-path:polygon(50% 0,100% 14%,100% 60%,50% 100%,0 60%,0 14%);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 40%,#0a0a14)}
+.em{position:relative;font-size:58px;filter:drop-shadow(0 4px 4px #000a)}
+@keyframes fl{50%{transform:translateZ(50px) translateY(-6px) rotateY(14deg)}}
+.hc h3{transform:translateZ(30px);text-shadow:0 2px 6px #000;color:var(--par)}.hc p{font-size:14px;margin:0;transform:translateZ(20px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.sh,.av.s{animation:none}}
+/* 3D cute layer */
+h1,h2{text-shadow:0 1px 0 #a98a45,0 2px 0 #8a6c2c,0 3px 0 #6a5222,0 4px 0 #4a3917,0 10px 14px #000c}
+h3{text-shadow:0 2px 0 #3a2a0c,0 5px 8px #0008}
+.grid{perspective:1000px}
+.card{border-radius:20px;border:2px solid var(--gold);box-shadow:0 8px 0 #07070f,0 16px 24px #000b,inset 0 2px 0 #fff3,inset 0 -6px 14px #0006}
+.btn{border:none;border-radius:16px;padding:11px 20px;background:linear-gradient(#7b52c4,var(--pur) 55%,#3b2468);box-shadow:0 6px 0 #241148,0 10px 14px #000a,inset 0 2px 0 #fff4;transition:transform .12s,box-shadow .12s}
+.btn:hover,.btn:focus-visible{transform:translateY(-3px);box-shadow:0 9px 0 #241148,0 16px 22px #000a,0 0 18px var(--vio),inset 0 2px 0 #fff4}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #241148,0 3px 6px #000a}
+.btn.g{background:linear-gradient(#f6dc9a,var(--gold) 55%,#a98a45);box-shadow:0 6px 0 #7a5f27,0 10px 14px #000a,inset 0 2px 0 #fff9}
+.btn.g:hover{box-shadow:0 9px 0 #7a5f27,0 16px 22px #000a,0 0 20px var(--gold),inset 0 2px 0 #fff9}
+.btn.g:active{box-shadow:0 1px 0 #7a5f27,0 3px 6px #000a}
+.opt.ok{background:linear-gradient(#4fc08c,var(--em))!important;box-shadow:0 6px 0 #143a2b,0 0 18px #3fa77d!important}
+.opt.no{background:linear-gradient(#c24556,#7a1f2b)!important;box-shadow:0 6px 0 #45101a!important}
+.opt:disabled{cursor:default}
+.loc{transform-style:preserve-3d;transition:transform .15s,box-shadow .2s}
+.loc:hover{transform:translateY(-8px)}
+.loc b{font-size:56px;line-height:1.1;filter:drop-shadow(0 8px 6px #000b);animation:bob 3s ease-in-out infinite}
+.grid>.loc:nth-child(2n) b{animation-delay:-1s}.grid>.loc:nth-child(3n) b{animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-4deg) scale(1.06)}}
+.castle{display:inline-block;font-size:100px;animation:sway 5s ease-in-out infinite;filter:drop-shadow(0 12px 10px #000b) drop-shadow(0 0 22px var(--vio))}
+@keyframes sway{50%{transform:translateY(-12px) rotateY(25deg) rotateZ(3deg)}}
+.hero{perspective:900px}
+.bar{height:18px;border-radius:12px;box-shadow:inset 0 3px 6px #000b,0 2px 0 #fff2}
+.bar i{border-radius:12px;box-shadow:inset 0 4px 0 #fff5,inset 0 -3px 0 #0004;transition:width .6s}
+.bd{border:none;border-radius:20px;padding:3px 12px;background:linear-gradient(#f6dc9a,#b8963f);color:#2a1d05;font-weight:600;box-shadow:0 4px 0 #6a5222,0 6px 8px #0008}
+.bd.off{background:#2a2740;color:var(--par);box-shadow:0 4px 0 #14121f}
+input,select,textarea{border-radius:12px;border-width:2px;box-shadow:inset 0 4px 8px #000a,0 1px 0 #fff2}
+.orb{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 35% 28%,#c9aaf5,var(--pur) 55%,#1a1030);box-shadow:0 8px 0 #241148,0 14px 18px #000b,inset 0 -6px 12px #0008,inset 0 4px 8px #fff5;animation:bob 3.5s ease-in-out infinite}
+table{border-radius:12px}
+@media(prefers-reduced-motion:reduce){.loc b,.castle,.orb{animation:none}}
+</style></head><body><canvas id="fx"></canvas><div id="app"></div>
+<script>
+const K="msa_v1",$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||{p:{},cur:null,cq:[]};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const H=[["Wisdom","🔮","#9874D8","ความรู้และสติปัญญา","“ปัญญานำทาง”"],["Courage","🦁","#c0392b","ความกล้าหาญ","“กล้าคิด กล้าตอบ”"],["Ambition","🐍","#2e8b63","ความมุ่งมั่น","“ไม่ถอยจนกว่าจะสำเร็จ”"],["Harmony","🕊️","#3b6fd4","ความสามัคคี","“พลังแห่งการร่วมมือ”"]];
+const AV=["🧙‍♂️","🧙‍♀️","🧝","🦉","🐉","🦄"];
+const ST=[["THE CHAMBER OF DATA","ห้องแห่งข้อมูล","Statistics Classroom","📜"],["THE MAGIC OF FREQUENCY","มนตร์แห่งการแจกแจงความถี่","Library of Numbers","📚"],["THE THREE WIZARDS","สามจอมเวทแห่งค่ากลาง","The Data Forest","🌲"],["THE TOWER OF DISPERSION","หอคอยแห่งการกระจาย","The Tower of Probability","🗼"],["THE FINAL STATISTICS BATTLE","ศึกสุดท้ายแห่งสถิติ","Grand Hall Challenge","🏰"]];
+const LV=[["Apprentice Wizard",0],["Junior Wizard",40],["Advanced Wizard",100],["Master Wizard",180],["Grand Wizard",280]];
+const BD=[["First Spell",p=>pass(p,0)],["Data Master",p=>perf(p,0)],["Graph Wizard",p=>pass(p,1)],["Mean Master",p=>pass(p,2)],["Variance Expert",p=>pass(p,3)],["Statistics Legend",p=>pass(p,4)]];
+const Q=[
+[0,"นักเรียนชั้น ม.6 จำนวน 40 คน มีความสูงเฉลี่ย 165 เซนติเมตร ข้อมูลความสูงเป็นข้อมูลประเภทใด?",["เชิงปริมาณแบบต่อเนื่อง","เชิงปริมาณแบบไม่ต่อเนื่อง","เชิงคุณภาพ","ข้อมูลทุติยภูมิเท่านั้น"],0,"ความสูงวัดเป็นตัวเลขและเป็นค่าได้ต่อเนื่อง (เช่น 165.4 ซม.) จึงเป็นข้อมูลเชิงปริมาณแบบต่อเนื่อง"],
+[0,"ข้อมูลสีที่นักเรียนชอบ (แดง น้ำเงิน เขียว) เป็นข้อมูลประเภทใด?",["เชิงปริมาณ","เชิงคุณภาพ","ปฐมภูมิเท่านั้น","ทุติยภูมิเท่านั้น"],1,"สีเป็นลักษณะที่ไม่ใช่ตัวเลข จึงเป็นข้อมูลเชิงคุณภาพ"],
+[0,"ครูให้นักเรียนทำแบบสอบถามและเก็บข้อมูลด้วยตนเอง ข้อมูลที่ได้เป็นข้อมูลประเภทใด?",["ทุติยภูมิ","ปฐมภูมิ","เชิงคุณภาพเสมอ","ประชากร"],1,"ข้อมูลที่ผู้ศึกษาเก็บรวบรวมเองโดยตรงคือข้อมูลปฐมภูมิ"],
+[0,"สุ่มนักเรียน 50 คนจากนักเรียนทั้งโรงเรียน 1,200 คน นักเรียน 50 คนนี้คืออะไร?",["ประชากร","กลุ่มตัวอย่าง","พารามิเตอร์","ข้อมูลทุติยภูมิ"],1,"สมาชิกทั้งหมดคือประชากร ส่วนที่สุ่มมาศึกษาคือกลุ่มตัวอย่าง"],
+[1,"ข้อมูล 20 ค่า ชั้นหนึ่งมีความถี่ 5 ความถี่สัมพัทธ์ของชั้นนั้นเท่าใด?",["0.20","0.25","0.30","5.00"],1,"ความถี่สัมพัทธ์ = ความถี่ ÷ จำนวนข้อมูลทั้งหมด = 5 ÷ 20 = 0.25"],
+[1,"ความถี่ของ 4 ชั้นคือ 3, 5, 8, 4 ความถี่สะสมของชั้นที่ 3 เท่าใด?",["8","13","16","20"],2,"ความถี่สะสมชั้นที่ 3 = 3 + 5 + 8 = 16"],
+[1,"กราฟแท่งที่แท่งติดกันไม่มีช่องว่าง ใช้แสดงการแจกแจงความถี่ของข้อมูลต่อเนื่อง เรียกว่าอะไร?",["แผนภูมิวงกลม","ฮิสโทแกรม","แผนภาพกล่อง","แผนภูมิรูปภาพ"],1,"ฮิสโทแกรมใช้แท่งติดกัน แสดงความถี่ของอันตรภาคชั้นของข้อมูลต่อเนื่อง"],
+[1,"ผลรวมของความถี่สัมพัทธ์ทุกชั้นเท่ากับเท่าใด?",["0","0.5","1","เท่ากับจำนวนข้อมูล"],2,"ความถี่ทุกชั้นรวมกันได้ n เมื่อหารด้วย n จะได้ผลรวม = 1 (หรือ 100%)"],
+[2,"ข้อมูล 4, 6, 8, 10, 12 มีค่าเฉลี่ยเลขคณิตเท่าใด?",["6","7","8","10"],2,"x̄ = Σx / n = 40 ÷ 5 = 8"],
+[2,"มัธยฐานของข้อมูล 2, 5, 7, 9, 12, 15 เท่ากับเท่าใด?",["7","8","9","8.5"],1,"ข้อมูลมี 6 ค่า (เป็นคู่) มัธยฐาน = (7 + 9) ÷ 2 = 8"],
+[2,"ฐานนิยมของข้อมูล 3, 4, 4, 5, 4, 6, 5 คือเท่าใด?",["3","4","5","6"],1,"4 ปรากฏ 3 ครั้ง ซึ่งมากที่สุด"],
+[2,"ข้อมูล 5 ค่า มีค่าเฉลี่ย 12 ถ้าเพิ่มข้อมูลอีก 1 ค่าคือ 18 ค่าเฉลี่ยใหม่คือเท่าใด?",["12","13","14","15"],1,"ผลรวมเดิม = 5 × 12 = 60 ผลรวมใหม่ = 78 ค่าเฉลี่ยใหม่ = 78 ÷ 6 = 13"],
+[3,"พิสัยของข้อมูล 5, 9, 2, 14, 7 เท่ากับเท่าใด?",["9","12","14","7"],1,"พิสัย = ค่าสูงสุด − ค่าต่ำสุด = 14 − 2 = 12"],
+[3,"Q1 = 20 และ Q3 = 35 พิสัยระหว่างควอไทล์ (IQR) เท่ากับเท่าใด?",["15","27.5","55","20"],0,"IQR = Q3 − Q1 = 35 − 20 = 15"],
+[3,"ความแปรปรวนของประชากรจากข้อมูล 2, 4, 6, 8 เท่ากับเท่าใด? (σ² = Σ(x−μ)² / N)",["4","5","20","2.24"],1,"μ = 5, Σ(x−μ)² = 9+1+1+9 = 20, σ² = 20 ÷ 4 = 5"],
+[3,"ข้อมูลชุดหนึ่งมีความแปรปรวน 16 ส่วนเบี่ยงเบนมาตรฐานเท่าใด?",["4","8","16","256"],0,"ส่วนเบี่ยงเบนมาตรฐาน = √ความแปรปรวน = √16 = 4"]];
+const pass=(p,s)=>{const r=p.r[s];return !!r&&r.ok/r.n>=.75},perf=(p,s)=>{const r=p.r[s];return !!r&&r.ok==r.n};
+const score=p=>p.r.reduce((a,r)=>a+(r?r.ok*10:0),0)+20*[0,1,2,3,4].filter(s=>pass(p,s)).length;
+const lvl=e=>LV.reduce((a,l,i)=>e>=l[1]?i:a,0);
+const P=()=>S.p[S.cur],go=v=>{view=v;render()};
+let view="welcome",z=null,tm=null,ch=null,av=0,hs=0,tOK=false;
+const all=s=>Q.concat(S.cq).filter(q=>s==4||q[0]==s);
+function startQ(s){const l=all(s);if(!l.length){alert("ด่านนี้ยังไม่มีคำถาม");return}
+z={s,i:0,ok:0,done:0,t:600,list:sh(l).map(q=>({q:q[1],o:sh(q[2].map((t,i)=>[t,i==q[3]])),e:q[4]}))};
+clearInterval(tm);if(s==4)tm=setInterval(()=>{z.t--;const e=$("#tm");if(e)e.textContent=Math.floor(z.t/60)+":"+String(z.t%60).padStart(2,"0");if(z.t<=0)fin()},1000);go("quiz")}
+function pick(k){if(z.done)return;z.done=k+1;if(z.list[z.i].o[k][1])z.ok++;render()}
+function nxt(){z.i++;z.done=0;z.i>=z.list.length?fin():render()}
+function fin(){clearInterval(tm);const p=P(),o=p.r[z.s],n=z.list.length;if(!o||z.ok/n>=o.ok/o.n)p.r[z.s]={ok:z.ok,n};save();go("res")}
+function reg(){const n=$("#nm").value.trim(),id=$("#id").value.trim();if(!n||!id){alert("กรุณากรอกชื่อและรหัสนักเรียน");return}
+const key=id+"|"+n;S.p[key]=S.p[key]||{name:n,id,room:$("#rm").value.trim(),av,house:hs,r:[null,null,null,null,null]};S.cur=key;save();go("map")}
+function render(){const A=$("#app"),p=P();let h="";
+if(view=="welcome")h=`<div class="hero"><div class="castle">🏰</div><h1>MAGIC STATISTICS ACADEMY</h1><h2>โรงเรียนเวทมนตร์แห่งสถิติ</h2><p>“ปลุกพลังแห่งตัวเลข ไขปริศนาแห่งสถิติ และก้าวสู่การเป็นจอมเวทคณิตศาสตร์”</p><button class="btn g" onclick="go('create')">✨ START YOUR JOURNEY</button><button class="btn" onclick="go('login')">เข้าสู่ระบบ</button><button class="btn" onclick="go('create')">สมัครสมาชิก</button><br><button class="btn" onclick="go('teacher')">🎓 ครูผู้ดูแล</button></div>`;
+else if(view=="login"){const l=Object.entries(S.p);h=`<h2>เข้าสู่ระบบ</h2>`+(l.length?l.map(([k,q])=>`<div class="card top"><span>${AV[q.av]} ${esc(q.name)} (${esc(q.id)})</span><button class="btn" data-k="${esc(k)}" onclick="S.cur=this.dataset.k;save();go('map')">เข้าเล่น</button></div>`).join(""):`<div class="card">ยังไม่มีผู้เล่นในเครื่องนี้ กดสมัครสมาชิกเพื่อสร้างตัวละคร</div>`)+`<button class="btn" onclick="go('create')">สมัครสมาชิก</button><button class="btn" onclick="go('welcome')">กลับ</button>`}
+else if(view=="create")h=`<h2>CREATE YOUR WIZARD</h2><div class="card"><label>ชื่อผู้เล่น</label><input id="nm" maxlength="30"><label>รหัสนักเรียน</label><input id="id" maxlength="12"><label>ห้องเรียน</label><input id="rm" placeholder="เช่น ม.6/1" maxlength="10"><label>เลือก Avatar</label><div class="avs">${AV.map((a,i)=>`<button class="av ${i==av?"s":""}" onclick="av=${i};keep()" onmousemove="tilt(event,this)" onmouseleave="this.style.transform=''"><span>${a}</span></button>`).join("")}</div></div><h3>เลือกบ้านเวทมนตร์</h3><div class="hg">${H.map((x,i)=>`<div class="hc ${i==hs?"on":""}" style="--c:${x[2]}" onclick="hs=${i};keep()" onmousemove="tilt(event,this)" onmouseleave="this.style.transform=''"><div class="sh"><span class="em">${x[1]}</span></div><h3>House of ${x[0]}</h3><p>${x[3]}<br><i>${x[4]}</i></p></div>`).join("")}</div><button class="btn g" onclick="reg()">เข้าสู่โรงเรียน</button><button class="btn" onclick="go('welcome')">กลับ</button>`;
+else if(!p&&view!="teacher"){go("welcome");return}
+else if(view=="map"){const e=score(p),l=lvl(e),nx=LV[l+1],done=[0,1,2,3,4].filter(s=>pass(p,s)).length,bs=BD.filter(b=>b[1](p));
+h=`<div class="card top"><div class="orb">${AV[p.av]}</div><div style="flex:1;min-width:200px"><h3>${esc(p.name)}</h3>${H[p.house][1]} House of ${H[p.house][0]}<br>Level ${l+1}: ${LV[l][0]}<div class="bar"><i style="width:${nx?(e-LV[l][1])/(nx[1]-LV[l][1])*100:100}%"></i></div>EXP ${e}${nx?" / "+nx[1]:" (MAX)"}</div><div>⭐ ${[0,1,2,3,4].reduce((a,s)=>a+(p.r[s]?p.r[s].ok:0),0)} ดาว<br>🏆 คะแนนรวม ${e}<br>✅ ภารกิจสำเร็จ ${done}/5</div></div><div class="card"><b>เหรียญตรา:</b> ${BD.map(b=>`<span class="bd ${b[1](p)?"":"off"}">🏅 ${b[0]}</span>`).join("")}</div><h3>แผนที่โรงเรียน</h3><div class="grid">${ST.map((s,i)=>`<div class="card loc" onclick="startQ(${i})"><b>${s[3]}</b>${s[2]}<br><small>ด่าน ${i+1}: ${s[1]}</small><br>${pass(p,i)?"✅ ผ่านแล้ว":p.r[i]?"ดีที่สุด "+p.r[i].ok+"/"+p.r[i].n:"ยังไม่เริ่ม"}</div>`).join("")}<div class="card loc" onclick="go('rank')"><b>🏆</b>Hall of Champions<br><small>อันดับ Top 10</small></div><div class="card loc" onclick="go('sum')"><b>📊</b>สรุปผลการเรียน</div></div><button class="btn" onclick="go('welcome')">ออกจากระบบ</button>`}
+else if(view=="quiz"){const c=z.list[z.i],ST_=ST[z.s];h=`<div class="top"><h3>${ST_[3]} ${ST_[0]}</h3>${z.s==4?`<b>⏳ <span id="tm">${Math.floor(z.t/60)}:${String(z.t%60).padStart(2,"0")}</span></b>`:""}</div><div class="bar"><i style="width:${z.i/z.list.length*100}%"></i></div><div class="card"><small>ข้อ ${z.i+1} / ${z.list.length} • ตอบถูก ${z.ok}</small><h3 style="color:var(--par)">${esc(c.q)}</h3>${c.o.map((o,k)=>`<button class="btn opt ${z.done?(o[1]?"ok":z.done==k+1?"no":""):""}" ${z.done?"disabled":""} onclick="pick(${k})">${"กขคง"[k]}. ${esc(o[0])}</button>`).join("")}${z.done?`<div class="card"><b>${c.o[z.done-1][1]?"ยอดเยี่ยม! พลังเวทมนตร์แห่งสถิติของเจ้าแข็งแกร่งขึ้นแล้ว! (+10)":"ยังไม่ถูกต้อง! ลองเปิดตำราเวทมนตร์และค้นหาคำตอบอีกครั้ง"}</b><br>คำตอบที่ถูกต้อง: ${esc(c.o.find(o=>o[1])[0])}<br>วิธีคิด: ${esc(c.e)}</div><button class="btn g" onclick="nxt()">${z.i+1>=z.list.length?"ดูผลลัพธ์":"ข้อต่อไป"}</button>`:""}</div>`}
+else if(view=="res"){const n=z.list.length,ok=z.ok>=n*.75;h=`<div class="hero"><div class="castle">${ok?"🏆":"📖"}</div><h2>${ok?"Congratulations! เจ้าได้พิชิตบททดสอบแห่งเวทมนตร์แล้ว":"ยังไม่ผ่านด่านนี้ ฝึกอีกครั้งเพื่อพิชิตบททดสอบ"}</h2><h1>${z.ok} / ${n}</h1><p>ได้ ${z.ok*10} คะแนน${ok?" + โบนัสผ่านด่าน 20 (ครั้งแรก)":" (ต้องตอบถูกอย่างน้อย 75% เพื่อผ่าน)"}</p><button class="btn g" onclick="go('map')">กลับแผนที่</button><button class="btn" onclick="startQ(${z.s})">เล่นอีกครั้ง</button></div>`}
+else if(view=="rank"){const l=Object.values(S.p).sort((a,b)=>score(b)-score(a)).slice(0,10);h=`<h2>🏆 Hall of Champions</h2><div class="card wrap"><table><tr><th>#</th><th>ผู้เล่น</th><th>บ้าน</th><th>คะแนน</th></tr>${l.map((q,i)=>`<tr><td>${i+1}</td><td>${AV[q.av]} ${esc(q.name)}</td><td>${H[q.house][1]} ${H[q.house][0]}</td><td>${score(q)}</td></tr>`).join("")}</table></div><button class="btn" onclick="go('map')">กลับแผนที่</button>`}
+else if(view=="sum"){h=`<h2>📊 สรุปผลการเรียน</h2><div class="card"><canvas id="c1" height="200"></canvas></div><div class="card">${ST.map((s,i)=>`${s[1]}: ${p.r[i]?p.r[i].ok+"/"+p.r[i].n+(pass(p,i)?" ✅":" ❌ ควรทบทวน"):"ยังไม่ได้เล่น"}`).join("<br>")}</div><button class="btn" onclick="go('map')">กลับแผนที่</button>`}
+else if(view=="teacher"){const l=Object.values(S.p),pc=s=>l.length?Math.round(l.filter(q=>pass(q,s)).length/l.length*100):0,av_=s=>{const t=l.filter(q=>q.r[s]);return t.length?Math.round(t.reduce((a,q)=>a+q.r[s].ok/q.r[s].n,0)/t.length*100):0};
+if(!tOK)h=`<h2>🎓 เข้าสู่ระบบครู</h2><div class="card"><input id="pw" type="password" placeholder="รหัสผ่านครู"><button class="btn g" onclick="if($('#pw').value=='teacher123'){tOK=true;render()}else alert('รหัสผ่านไม่ถูกต้อง')">เข้าสู่ระบบ</button><br><small>ตัวอย่างสำหรับทดลอง: รหัสผ่านคือ teacher123 (ระบบจริงควรใช้ Firebase/Supabase Auth)</small></div><button class="btn" onclick="go('welcome')">กลับ</button>`;
+else{const best=[0,1,2,3,4].sort((a,b)=>av_(b)-av_(a)),csv="ชื่อ,รหัส,ห้อง,บ้าน,คะแนน,ด่านที่ผ่าน\n"+l.map(q=>[q.name,q.id,q.room,H[q.house][0],score(q),[0,1,2,3,4].filter(s=>pass(q,s)).length].join(",")).join("\n");
+h=`<h2>🎓 Teacher Dashboard</h2><div class="grid"><div class="card">นักเรียนที่เข้าใช้งาน<h1>${l.length}</h1></div><div class="card">คะแนนเฉลี่ย<h1>${l.length?Math.round(l.reduce((a,q)=>a+score(q),0)/l.length):0}</h1></div><div class="card">ดีที่สุด: ${ST[best[0]][1]}<br>ปัญหามากสุด: ${ST[best[4]][1]}</div></div><div class="card"><canvas id="c2" height="200"></canvas>อัตราผ่านด่าน: ${ST.map((s,i)=>"ด่าน "+(i+1)+" = "+pc(i)+"%").join(" | ")}</div><div class="card wrap"><table><tr><th>ชื่อ</th><th>ห้อง</th><th>คะแนน</th><th>ผ่าน</th><th>ยังไม่ครบ</th></tr>${l.map(q=>`<tr><td>${esc(q.name)}</td><td>${esc(q.room)}</td><td>${score(q)}</td><td>${[0,1,2,3,4].filter(s=>pass(q,s)).length}/5</td><td>${[0,1,2,3,4].filter(s=>!pass(q,s)).map(s=>s+1).join(",")||"-"}</td></tr>`).join("")}</table></div><div class="card"><b>Export CSV</b> (คัดลอกไปวางใน Excel)<textarea rows="5" readonly onclick="this.select()">${esc(csv)}</textarea></div><div class="card"><b>เพิ่มคำถาม</b><select id="qs">${ST.map((s,i)=>`<option value="${i}">ด่าน ${i+1} ${s[1]}</option>`).join("")}</select><textarea id="qq" placeholder="โจทย์"></textarea><input id="q0" placeholder="ตัวเลือก ก (คำตอบที่ถูก)"><input id="q1" placeholder="ตัวเลือก ข"><input id="q2" placeholder="ตัวเลือก ค"><input id="q3" placeholder="ตัวเลือก ง"><input id="qe" placeholder="วิธีคิด/เฉลย"><button class="btn g" onclick="addQ()">บันทึกคำถาม</button>${S.cq.map((q,i)=>`<div class="top">${esc(q[1].slice(0,40))}<button class="btn" onclick="S.cq.splice(${i},1);save();render()">ลบ</button></div>`).join("")}</div><button class="btn" onclick="tOK=false;go('welcome')">ออกจากระบบ</button>`}}
+A.innerHTML=h;
+if(ch){ch.destroy();ch=null}
+if(typeof Chart!="undefined"&&(view=="sum"||(view=="teacher"&&tOK))){const l=Object.values(S.p),d=view=="sum"?ST.map((s,i)=>p.r[i]?Math.round(p.r[i].ok/p.r[i].n*100):0):[0,1,2,3,4].map(s=>{const t=l.filter(q=>q.r[s]);return t.length?Math.round(t.reduce((a,q)=>a+q.r[s].ok/q.r[s].n,0)/t.length*100):0});
+ch=new Chart($(view=="sum"?"#c1":"#c2"),{type:"bar",data:{labels:["ด่าน 1","ด่าน 2","ด่าน 3","ด่าน 4","ด่าน 5"],datasets:[{label:view=="sum"?"คะแนนดีที่สุด (%)":"คะแนนเฉลี่ย (%)",data:d,backgroundColor:"#9874D8",borderColor:"#D4AF67",borderWidth:1}]},options:{scales:{y:{min:0,max:100}}}})}}
+function addQ(){const q=$("#qq").value.trim(),c=[0,1,2,3].map(i=>$("#q"+i).value.trim());if(!q||c.some(x=>!x)){alert("กรอกโจทย์และตัวเลือกให้ครบ");return}S.cq.push([+$("#qs").value,q,c,0,$("#qe").value.trim()||"ดูเฉลยจากครู"]);save();render()}
+function tilt(e,el){const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`translateY(-6px) rotateY(${x*18}deg) rotateX(${-y*18}deg)`}
+function keep(){const a=[$("#nm"),$("#id"),$("#rm")].map(e=>e&&e.value);render();["nm","id","rm"].forEach((k,i)=>{$("#"+k).value=a[i]||""})}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest(".loc");if(t)tilt(e,t)},{passive:true});
+document.addEventListener("mouseout",e=>{const t=e.target.closest&&e.target.closest(".loc");if(t&&!t.contains(e.relatedTarget))t.style.transform=""});
+render();
+const cv=$("#fx"),cx=cv.getContext("2d");let ps=[];function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<50;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+.5,v:Math.random()*.4+.1,c:Math.random()<.5?"#D4AF67":"#9874D8"});
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)(function f(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(q=>{q.y-=q.v;if(q.y<0){q.y=cv.height;q.x=Math.random()*cv.width}cx.globalAlpha=.7;cx.fillStyle=q.c;cx.shadowColor=q.c;cx.shadowBlur=8;cx.beginPath();cx.arc(q.x,q.y,q.r,0,7);cx.fill()});requestAnimationFrame(f)})();
+</script></body></html>
